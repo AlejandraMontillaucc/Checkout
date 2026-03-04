@@ -1,65 +1,126 @@
-import Image from "next/image";
+// app/cart/page.tsx
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import CartItem from "@/components/CartItem";
+import CardDetails from "@/components/CardDetails";
+import { cartItems as initialItems } from "@/data/cartData";
+import type { CartItemType } from "@/data/cartData";
+
+export default function CartPage() {
+  const [items, setItems] = useState<CartItemType[]>(initialItems);
+  const [panelOpen, setPanelOpen] = useState(true);
+
+  const handleIncrease = (id: number) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+      )
+    );
+  };
+
+  const handleDecrease = (id: number) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id && item.quantity > 1
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      )
+    );
+  };
+
+  const handleRemove = (id: number) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleCheckout = () => {
+    alert(`Total: ${subtotal.toLocaleString()} NGN`);
+  };
+
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gray-200 flex items-center justify-center p-4 md:p-8">
+
+      {/* Contenedor principal */}
+      <div className="w-full max-w-5xl flex flex-col md:flex-row rounded-2xl shadow-2xl overflow-hidden min-h-[600px] md:h-[600px]">
+
+        {/* ── PANEL IZQUIERDO: CARRITO ── */}
+        <div className="flex-1 bg-[#efefef] px-6 md:px-10 py-8 flex flex-col min-h-0">
+
+          {/* Header */}
+          <div className="flex items-center gap-3 mb-6 flex-shrink-0">
+            <span className="font-light text-gray-700 border border-gray-400 rounded-full w-8 h-8 flex items-center justify-center text-sm flex-shrink-0">
+              Q
+            </span>
+            <div className="w-px h-6 bg-gray-400" />
+            <h1 className="text-lg font-semibold text-gray-600 tracking-wide">
+              Your Shopping Cart
+            </h1>
+          </div>
+
+          {/* Lista productos — scrollable si hay muchos items */}
+          <div className="flex-1 overflow-y-auto pr-1">
+            {items.map((item) => (
+              <CartItem
+                key={item.id}
+                item={item}
+                onIncrease={handleIncrease}
+                onDecrease={handleDecrease}
+                onRemove={handleRemove}
+              />
+            ))}
+          </div>
+
+          {/* Footer */}
+          <div className="flex items-center justify-between mt-6 pt-2 flex-shrink-0">
+            <button className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              Back to Shop
+            </button>
+            <div className="text-sm text-gray-600">
+              Subtotal:{" "}
+              <span className="font-bold text-gray-900">
+                {subtotal.toLocaleString("en-NG", { minimumFractionDigits: 2 })} NGN
+              </span>
+            </div>
+          </div>
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* ── PANEL DERECHO: TARJETA + TOGGLE ── */}
+        <div className="relative flex flex-shrink-0">
+
+          {/* Botón 3 puntos — solo visible en desktop */}
+          <button
+            onClick={() => setPanelOpen(!panelOpen)}
+            className="hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 z-10 bg-[#2c2c2c] rounded-full w-6 flex-col items-center justify-center gap-1 py-3 shadow-lg hover:bg-[#3a3a3a] transition-colors"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <span className={`w-1 h-1 rounded-full transition-colors ${panelOpen ? "bg-[#f5c518]" : "bg-gray-500"}`} />
+            <span className="w-1 h-1 rounded-full bg-gray-500" />
+            <span className="w-1 h-1 rounded-full bg-gray-500" />
+          </button>
+
+          {/* Panel deslizable en desktop, siempre visible en mobile */}
+          <div
+            className={`
+              w-full md:transition-all md:duration-500 md:ease-in-out
+              ${panelOpen ? "md:w-80 md:opacity-100" : "md:w-0 md:opacity-0 md:overflow-hidden"}
+            `}
           >
-            Documentation
-          </a>
+            <div className="md:w-80 w-full h-full">
+              <CardDetails onCheckout={handleCheckout} />
+            </div>
+          </div>
+
         </div>
-      </main>
+
+      </div>
     </div>
   );
 }
